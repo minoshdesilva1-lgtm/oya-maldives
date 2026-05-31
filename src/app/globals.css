@@ -1,26 +1,213 @@
 @import "tailwindcss";
 
+/* ============================================================
+   OYA MALDIVES — design tokens (BRIEF §4)
+   "Floating ivory card on a blurred warm tropical backdrop",
+   retuned to OYA's teak / rattan / terracotta identity.
+   ============================================================ */
+
+@theme {
+  /* canvas */
+  --color-chalk: #f6f1e7; /* main floating card */
+  --color-chalk-2: #fbf7ef; /* lightest panels */
+  --color-sand: #eadfce; /* accordion rows, footer band, notes */
+  --color-sand-deep: #decbb0; /* hairlines / pressed sand */
+
+  /* brand */
+  --color-clay: #c16a43; /* PRIMARY accent — terracotta */
+  --color-clay-deep: #a4542f; /* hover / pressed */
+  --color-honey: #ce9a57; /* script eyebrows + subheads */
+  --color-teak: #33271c; /* deep warm text / serif logo */
+  --color-teak-muted: #6e5c49; /* body copy, captions */
+
+  /* cool pop — surf only */
+  --color-lagoon: #3e8c8c;
+
+  /* type roles (wired to next/font in layout.tsx) */
+  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-script: var(--font-pinyon), "Brush Script MT", cursive;
+  --font-body: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+
+  /* radii */
+  --radius-card: 38px;
+  --radius-image: 18px;
+  --radius-pill: 999px;
+
+  /* soft warm shadows */
+  --shadow-soft: 0 24px 60px -24px rgba(51, 39, 28, 0.28);
+  --shadow-lift: 0 30px 80px -28px rgba(51, 39, 28, 0.42);
+  --shadow-tape: 0 8px 18px -10px rgba(51, 39, 28, 0.4);
+
+  /* signature easing */
+  --ease-oya: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* layout rhythm tokens (used via arbitrary values / custom utilities) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --frame-margin: 28px;
+  --content-pad: 72px;
+  --section-pad: 110px;
+  --gap: 28px;
+  --maxw: 1320px;
+  --nav-h: 80px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (max-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --frame-margin: 16px;
+    --content-pad: 40px;
+    --section-pad: 80px;
   }
 }
 
+@media (max-width: 640px) {
+  :root {
+    --frame-margin: 10px;
+    --content-pad: 22px;
+    --section-pad: 60px;
+  }
+}
+
+/* ---------- base ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-teak);
+  color: var(--color-teak-muted);
+  font-family: var(--font-body);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-honey) 55%, transparent);
+  color: var(--color-teak);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------- typography helpers ---------- */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-script {
+  font-family: var(--font-script);
+}
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+/* Loud uppercase display — high-contrast, slightly hand-cut Fraunces */
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+  color: var(--color-clay);
+  font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 144;
+  text-wrap: balance;
+}
+.display-teak {
+  color: var(--color-teak);
+}
+
+/* gold/honey script eyebrow — grace note only, always lowercase */
+.eyebrow {
+  font-family: var(--font-script);
+  color: var(--color-honey);
+  text-transform: lowercase;
+  line-height: 1;
+  font-weight: 400;
+}
+
+/* editorial serif — wordmark + "promise" lines */
+.serif {
+  font-family: var(--font-serif);
+}
+
+/* small caps label */
+.label {
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+/* ---------- layout utilities ---------- */
+.section-pad {
+  padding-top: var(--section-pad);
+  padding-bottom: var(--section-pad);
+}
+.content-px {
+  padding-left: var(--content-pad);
+  padding-right: var(--content-pad);
+}
+.maxw {
+  max-width: var(--maxw);
+  margin-inline: auto;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* faint hairline */
+.hairline {
+  border-color: color-mix(in srgb, var(--color-sand-deep) 80%, transparent);
+}
+
+/* deckled / torn paper edges for taped notes (mask of soft scallops) */
+.deckle-mask {
+  -webkit-mask:
+    radial-gradient(10px at 10px 0, transparent 0 9px, #000 10px) repeat-x 0 0 /
+      24px 12px,
+    radial-gradient(10px at 10px 100%, transparent 0 9px, #000 10px) repeat-x 0
+      100% / 24px 12px,
+    linear-gradient(#000 0 0) no-repeat 0 12px / 100% calc(100% - 24px);
+  mask:
+    radial-gradient(10px at 10px 0, transparent 0 9px, #000 10px) repeat-x 0 0 /
+      24px 12px,
+    radial-gradient(10px at 10px 100%, transparent 0 9px, #000 10px) repeat-x 0
+      100% / 24px 12px,
+    linear-gradient(#000 0 0) no-repeat 0 12px / 100% calc(100% - 24px);
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* focus visibility */
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
